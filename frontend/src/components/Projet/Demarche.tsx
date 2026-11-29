@@ -1,6 +1,7 @@
 import React from 'react';
 import { SiGithub, SiWhatsapp } from '@icons-pack/react-simple-icons';
 import { Mail, Rss } from 'lucide-react';
+import LettreDemande from './LettreDemande';
 import supervilleImage from '../../assets/faq/superville.webp';
 import appart1Image from '../../assets/faq/radio.webp';
 import appart2Image from '../../assets/faq/chiottard.webp';
@@ -186,6 +187,47 @@ const Demarche: React.FC = () => {
                         nécessaire et sain de questioner ces dépenses et d'en interroger la pertinence.
                     </p>
 
+                    <h2 id="factures">Où sont les factures ?</h2>
+                    <p>
+                        Le rapport de la Chambre régionale des comptes donne des totaux : sept millions d'euros de
+                        panneaux, trente-cinq millions par an de communication externe. Il ne dit pas ce que coûte
+                        un panneau, ce qui nous permettrait de tenir les comptes actuels. Ces documents existent —
+                        factures, avis d'appel d'offres, cahiers des charges — et, s'agissant d'argent public, ils
+                        sont communicables à toute personne qui les demande.
+
+                        <br />
+                        <br />
+
+                        Le 29 août 2026, une demande a été déposée en ce sens auprès du Conseil régional, via Ma Dada,
+                        la plateforme qui rend publiques les demandes d'accès aux documents administratifs
+                        <a href="#source-madada" className="source-link" aria-label="Voir la source 7">
+                            7
+                        </a>. Elle porte sur les factures et les documents relatifs à l'achat des panneaux
+                        « La Région aide ses communes », « La Région aide ses lycées », et de tous les autres
+                        panneaux portant le logo de la Région.
+
+                        <br />
+                        <br />
+
+                        La Région n'y a pas répondu. Passé un mois, le silence de l'administration vaut refus : la
+                        Commission d'accès aux documents administratifs a donc été saisie le 30 septembre 2026.
+                    </p>
+
+                    <h3>Demander, vous aussi</h3>
+                    <p>
+                        Une demande isolée est facile à laisser dormir ; cinquante le sont moins. Le droit d'accès
+                        aux documents administratifs ne réclame ni avocat, ni justification, ni intérêt à agir :
+                        n'importe qui peut écrire, et l'administration doit répondre dans le mois.
+
+                        <br />
+                        <br />
+
+                        Le formulaire ci-dessous écrit la lettre à votre nom et la met en page. Vous pouvez la télécharger,
+                        la signer et l'envoyer par courrier postal à l'adresse du Conseil régional Auvergne-Rhône-Alpes.
+                    </p>
+
+                    <LettreDemande />
+
                     <div className="footnotes">
                         <h3>Notes</h3>
                         <ol>
@@ -227,6 +269,12 @@ const Demarche: React.FC = () => {
                             <li id="source-pecresse2">
                                 <a href="https://www.tf1.fr/fr-ch/tmc/quotidien-avec-yann-barthes/videos/comment-valerie-pecresse-sest-offert-une-belle-pub-gratuite-dans-les-livres-scolaires-25856165.html" target="_blank" rel="noopener noreferrer">
                                     <strong>Quotidien</strong>, "Comment Valérie Pécresse s'est offert une belle pub gratuite dans les livres scolaires", 29 septembre 2020
+                                </a>
+                            </li>
+                            <li id="source-madada">
+                                <a href="https://madada.fr/request/facture_des_panneaux_la_region_a" target="_blank" rel="noopener noreferrer">
+                                    <strong>Ma Dada</strong>, "Facture des panneaux « La Région aide ses communes »",
+                                    demande d'accès aux documents administratifs déposée le 29 août 2026
                                 </a>
                             </li>
                             <li id="source-crc2">

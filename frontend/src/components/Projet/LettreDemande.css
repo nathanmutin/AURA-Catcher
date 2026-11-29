@@ -1,0 +1,134 @@
+/* Les sélecteurs sont préfixés par .lettre-form : la page À propos met en
+   forme ses paragraphes avec `.faq-content p`, plus spécifique qu'une classe
+   seule, qui écraserait sans ça la typographie du formulaire.
+
+   Le formulaire vit dans la page À propos, au milieu d'un texte suivi : il
+   est encadré pour se distinguer de la lecture et signaler qu'on passe de
+   l'explication à l'action. */
+.lettre-form {
+    margin: 1.5rem 0 2rem;
+    padding: 1.5rem;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    background: #f8fbff;
+}
+
+.lettre-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-bottom: 0.875rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.lettre-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.lettre-form input[type="text"],
+.lettre-form input[type="email"] {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    background: white;
+    color: var(--text-primary);
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.lettre-form input[type="text"]:focus,
+.lettre-form input[type="email"]:focus {
+    outline: none;
+    border-color: var(--aura-blue);
+    box-shadow: 0 0 0 3px rgba(0, 142, 207, 0.15);
+}
+
+.lettre-row {
+    display: flex;
+    gap: 0.75rem;
+}
+
+/* Un code postal n'a jamais besoin de la moitié de la ligne. */
+.lettre-group--cp {
+    flex: 0 0 8rem;
+}
+
+.lettre-fieldset {
+    margin: 0 0 1rem;
+    padding: 0;
+    border: none;
+}
+
+.lettre-fieldset legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.lettre-choix {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: #475569;
+    cursor: pointer;
+}
+
+.lettre-choix input {
+    margin: 0.2rem 0 0;
+    flex-shrink: 0;
+    accent-color: var(--aura-blue);
+}
+
+.lettre-form .lettre-erreur {
+    margin: 0 0 0.75rem;
+    color: #b91c1c;
+    font-size: 0.9rem;
+    text-align: left;
+}
+
+.lettre-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.lettre-submit:disabled {
+    background-color: #cbd5e1;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.lettre-form .lettre-apres {
+    margin: 1rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: left;
+}
+
+@media (max-width: 520px) {
+    .lettre-form {
+        padding: 1rem;
+    }
+
+    .lettre-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .lettre-group--cp {
+        flex: 1;
+    }
+}

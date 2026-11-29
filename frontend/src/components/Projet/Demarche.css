@@ -29,6 +29,13 @@
     color: #34495e;
 }
 
+.faq-content > h3 {
+    font-size: 1.2rem;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    color: #34495e;
+}
+
 .faq-content p {
     font-size: 1.1rem;
     line-height: 1.6;
