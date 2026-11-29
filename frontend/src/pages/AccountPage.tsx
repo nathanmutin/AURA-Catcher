@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { HelpCircle, Mail } from 'lucide-react';
 import { SiWhatsapp } from '@icons-pack/react-simple-icons';
 import AccountPanel from '../components/Account/AccountPanel';
+import MesPrises from '../components/Account/MesPrises';
+import { useIdentity } from '../hooks/useIdentity';
 import './AccountPage.css';
 
 /**
@@ -10,12 +12,24 @@ import './AccountPage.css';
  * l'appareil, et les quelques liens qui n'ont plus de place dans la
  * navigation.
  */
-const AccountPage: React.FC = () => (
+const AccountPage: React.FC = () => {
+    // L'historique n'existe que pour un pseudo vérifié : sans lui, rien à
+    // montrer, et la carte du compte garde sa seule invitation à le protéger.
+    const { username } = useIdentity();
+
+    return (
     <div className="account-page">
         <div className="account-card">
             <h1>Compte</h1>
             <AccountPanel />
         </div>
+
+        {username && (
+            <div className="account-card">
+                <h2>Mes prises</h2>
+                <MesPrises />
+            </div>
+        )}
 
         <div className="account-card">
             <h2>Rejoindre les autres</h2>
@@ -35,6 +49,7 @@ const AccountPage: React.FC = () => (
             </Link>
         </div>
     </div>
-);
+    );
+};
 
 export default AccountPage;

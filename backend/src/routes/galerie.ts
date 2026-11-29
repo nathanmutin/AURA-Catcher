@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { asyncHandler } from '../errors';
 import { uploadSingleImage } from '../upload';
 import { writeLimiter } from '../rateLimit';
-import { sanitizeAuthor, sanitizeComment, parseId } from '../validation';
+import { sanitizeAuthor, sanitizeComment, parseId, parsePhotoSize } from '../validation';
 import { listGaleriePhotos, addGaleriePhoto, updateGalerieCaption, getGalerieFilePath } from '../services/galerieService';
 import { renderShareImage } from '../imageUtils';
 import { resolveAuthor, DEVICE_TOKEN_COOKIE } from '../services/authService';
@@ -71,8 +71,7 @@ router.get('/galerie/:id/photo', asyncHandler(async (req, res) => {
         return;
     }
 
-    const size = req.query.size === 'original' ? 'original' : 'small';
-    res.sendFile(await getGalerieFilePath(id, size));
+    res.sendFile(await getGalerieFilePath(id, parsePhotoSize(req.query.size)));
 }));
 
 /**

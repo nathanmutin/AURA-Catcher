@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react';
 import type { PanelType, Panneau } from '@shared/types';
 
-export function usePanelFilters(types: PanelType[], panneaux: Panneau[]) {
+/**
+ * Les filtres de la carte : par type, et — pour qui est connecté — sur ses
+ * seules contributions.
+ *
+ * `mesPanneauIds` vient de l'historique : les panneaux qu'on a créés et ceux
+ * auxquels on a ajouté une photo. Vide ou absent, le filtre ne s'applique
+ * pas.
+ */
+export function usePanelFilters(types: PanelType[], panneaux: Panneau[], mesPanneauIds?: Set<number>) {
     const [selectedTypeIds, setSelectedTypeIds] = useState<number[]>([]);
     const [hasInitialized, setHasInitialized] = useState(false);
+    const [mesContributionsSeules, setMesContributionsSeules] = useState(false);
 
     // Tous les types sont sélectionnés par défaut, dès qu'ils sont chargés.
     useEffect(() => {
@@ -23,7 +32,18 @@ export function usePanelFilters(types: PanelType[], panneaux: Panneau[]) {
         setSelectedTypeIds(prev => (prev.length === types.length ? [] : types.map(t => t.id)));
     };
 
-    const filteredPanneaux = panneaux.filter(p => p.typeIds.some(tid => selectedTypeIds.includes(tid)));
+    const parType = panneaux.filter(p => p.typeIds.some(tid => selectedTypeIds.includes(tid)));
 
-    return { selectedTypeIds, toggleType, toggleAllTypes, filteredPanneaux };
+    const filteredPanneaux = mesContributionsSeules && mesPanneauIds
+        ? parType.filter(p => mesPanneauIds.has(p.id))
+        : parType;
+
+    return {
+        selectedTypeIds,
+        toggleType,
+        toggleAllTypes,
+        filteredPanneaux,
+        mesContributionsSeules,
+        toggleMesContributions: () => setMesContributionsSeules(v => !v),
+    };
 }

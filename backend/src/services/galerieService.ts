@@ -1,10 +1,7 @@
-import path from 'path';
-import fs from 'fs';
 import { withConnection, withTransaction, getOrCreateUser } from '../db';
-import { processImage, restoreFailedImage } from '../imageUtils';
+import { processImage, restoreFailedImage, resolvePhotoPath, type PhotoSize } from '../imageUtils';
 import { logAction } from '../logger';
 import { AppError } from '../errors';
-import { SMALL_DIR, ORIGINAL_DIR } from '../config';
 import { GaleriePhoto } from '../types';
 
 /**
@@ -80,21 +77,22 @@ interface AddGaleriePhotoInput {
 export async function addGaleriePhoto(input: AddGaleriePhotoInput): Promise<GaleriePhoto> {
     const { file, caption, author } = input;
 
-    const { fileNameOriginal, fileNameSmall } = await processImage(file);
+    const processed = await processImage(file);
+    const { fileNameOriginal, fileNameSmall, fileNameMedium } = processed;
 
     let id: number;
     try {
         id = await withTransaction(async (conn) => {
             const authorId = await getOrCreateUser(conn, author);
             const result = await conn.query(
-                'INSERT INTO galerie (fileNameOriginal, fileNameSmall, caption, author_id) VALUES (?, ?, ?, ?)',
-                [fileNameOriginal, fileNameSmall, caption, authorId]
+                'INSERT INTO galerie (fileNameOriginal, fileNameSmall, fileNameMedium, caption, author_id) VALUES (?, ?, ?, ?, ?)',
+                [fileNameOriginal, fileNameSmall, fileNameMedium, caption, authorId]
             );
             return parseInt(result.insertId.toString());
         });
     } catch (err) {
         // Le fichier traité ne doit pas survivre à une ligne qui n'existe pas.
-        await restoreFailedImage(file, fileNameOriginal, fileNameSmall);
+        await restoreFailedImage(file, processed);
         throw err;
     }
 
@@ -123,10 +121,10 @@ export async function updateGalerieCaption(id: number, caption: string | null, a
     return loadPhoto(id);
 }
 
-export async function getGalerieFilePath(id: number, size: 'small' | 'original'): Promise<string> {
+export async function getGalerieFilePath(id: number, size: PhotoSize): Promise<string> {
     const row = await withConnection(async (conn) => {
         const rows = await conn.query(
-            'SELECT fileNameOriginal, fileNameSmall FROM galerie WHERE id = ? AND hidden = false',
+            'SELECT fileNameOriginal, fileNameSmall, fileNameMedium FROM galerie WHERE id = ? AND hidden = false',
             [id]
         );
         return rows[0];
@@ -136,13 +134,5 @@ export async function getGalerieFilePath(id: number, size: 'small' | 'original')
         throw new AppError(404, 'Photo introuvable');
     }
 
-    const filePath = size === 'original'
-        ? path.join(ORIGINAL_DIR, row.fileNameOriginal)
-        : path.join(SMALL_DIR, row.fileNameSmall);
-
-    if (!fs.existsSync(filePath)) {
-        throw new AppError(404, 'Fichier introuvable sur le disque');
-    }
-
-    return filePath;
+    return resolvePhotoPath(row, size);
 }

@@ -1,3 +1,4 @@
+import type { PhotoSize } from './imageUtils';
 const MAX_COMMENT_LENGTH = 500;
 const MAX_AUTHOR_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 254; // limite RFC 5321 pour une adresse email
@@ -69,4 +70,15 @@ export function parseTypeIds(typeId: unknown): number[] | null {
         parsed.push(num);
     }
     return parsed.length > 0 ? parsed : null;
+}
+
+/**
+ * La taille de photo demandée en query string. Toute valeur inconnue (ou
+ * absente) donne la vignette : c'est la plus légère, donc le pire cas est
+ * une image trop petite, jamais un original de plusieurs Mo servi par erreur.
+ */
+export function parsePhotoSize(value: unknown): PhotoSize {
+    if (value === 'original') return 'original';
+    if (value === 'medium') return 'medium';
+    return 'small';
 }

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, FileText } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { buildLettre } from './lettre';
 import './LettreDemande.css';
 

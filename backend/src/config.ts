@@ -6,6 +6,9 @@ export const PHOTOS_DIR = path.join(DATA_DIR, 'photos');
 export const TEMP_DIR = path.join(PHOTOS_DIR, 'temp');
 export const ORIGINAL_DIR = path.join(PHOTOS_DIR, 'original');
 export const SMALL_DIR = path.join(PHOTOS_DIR, 'small');
+// Taille intermédiaire, servie quand on agrandit une photo : la vignette est
+// trop petite pour le plein écran, et l'original peut peser plusieurs Mo.
+export const MEDIUM_DIR = path.join(PHOTOS_DIR, 'medium');
 
 // URL publique du site, utilisée pour les liens absolus du flux RSS (doit
 // être joignable depuis un lecteur de flux, donc jamais "localhost" en

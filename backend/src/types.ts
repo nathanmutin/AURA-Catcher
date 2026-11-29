@@ -47,3 +47,21 @@ export interface PanneauRevision {
     restoredFrom?: number;
 }
 
+/**
+ * Une contribution de la personne connectée, dans son historique.
+ *
+ * Le pseudo n'apparaît nulle part ici, ni dans l'adresse de la route : on
+ * ne peut consulter que le sien, résolu à partir du jeton d'appareil.
+ */
+export interface MaPrise {
+    // « panneau » : le panneau a été créé avec cette photo.
+    // « photo »   : photo ajoutée à un panneau déjà existant, le sien ou non.
+    // « objet »   : photo déposée dans la galerie.
+    type: 'panneau' | 'photo' | 'objet';
+    // images.id pour un panneau ou une photo, galerie.id pour un objet.
+    id: number;
+    // Absent pour un objet, qui ne vit pas sur la carte.
+    panneauId?: number;
+    legende?: string;
+    createdAt: string; // ISO date string
+}

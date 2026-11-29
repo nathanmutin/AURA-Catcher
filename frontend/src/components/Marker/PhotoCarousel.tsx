@@ -6,9 +6,11 @@ interface PhotoCarouselProps {
     photoUrl: (imageId: number) => string;
     imageIds: number[];
     alt: string;
+    // Ouvre la photo en grand. Absent, la photo reste une simple image.
+    onPhotoClick?: (index: number) => void;
 }
 
-export const PhotoCarousel: React.FC<PhotoCarouselProps> = ({ photoUrl, imageIds, alt }) => {
+export const PhotoCarousel: React.FC<PhotoCarouselProps> = ({ photoUrl, imageIds, alt, onPhotoClick }) => {
     const [currentIndex, setCurrentIndex] = useState(0);
     const touchStartX = useRef<number | null>(null);
     const touchStartY = useRef<number | null>(null);
@@ -85,12 +87,31 @@ export const PhotoCarousel: React.FC<PhotoCarouselProps> = ({ photoUrl, imageIds
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
             >
-                <img
-                    src={photoUrl(imageIds[currentIndex])}
-                    alt={`${alt} - ${currentIndex + 1}/${imageIds.length}`}
-                    className="carousel-img"
-                    loading="lazy"
-                />
+                {onPhotoClick ? (
+                    <button
+                        type="button"
+                        className="carousel-zoom"
+                        // La bulle vit dans la carte : sans ça, Leaflet
+                        // recevrait le clic et déplacerait la vue.
+                        onClick={(event) => { event.stopPropagation(); onPhotoClick(currentIndex); }}
+                        title="Agrandir la photo"
+                        aria-label="Agrandir la photo"
+                    >
+                        <img
+                            src={photoUrl(imageIds[currentIndex])}
+                            alt={`${alt} - ${currentIndex + 1}/${imageIds.length}`}
+                            className="carousel-img"
+                            loading="lazy"
+                        />
+                    </button>
+                ) : (
+                    <img
+                        src={photoUrl(imageIds[currentIndex])}
+                        alt={`${alt} - ${currentIndex + 1}/${imageIds.length}`}
+                        className="carousel-img"
+                        loading="lazy"
+                    />
+                )}
 
                 {imageIds.length > 1 && (
                     <>

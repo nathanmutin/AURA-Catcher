@@ -1,11 +1,8 @@
-import path from 'path';
-import fs from 'fs';
 import mariadb from 'mariadb';
 import { withConnection, withTransaction, getOrCreateUser } from '../db';
-import { processImage, restoreFailedImage } from '../imageUtils';
+import { processImage, restoreFailedImage, resolvePhotoPath, type PhotoSize } from '../imageUtils';
 import { logAction } from '../logger';
 import { AppError } from '../errors';
-import { SMALL_DIR, ORIGINAL_DIR } from '../config';
 import { Panneau, PanneauRevision, EditableField, LeaderboardEntry } from '../types';
 
 interface PanelRow {
@@ -202,7 +199,8 @@ export async function createPanneau(input: CreatePanneauInput): Promise<Panneau>
 
     // Traite l'image (versions originale + réduite) avant d'ouvrir la transaction :
     // pas la peine de garder une connexion DB occupée pendant le traitement sharp.
-    const { fileNameOriginal, fileNameSmall } = await processImage(file);
+    const processed = await processImage(file);
+    const { fileNameOriginal, fileNameSmall, fileNameMedium } = processed;
 
     let panneauId: number;
     let imageId: number;
@@ -217,8 +215,8 @@ export async function createPanneau(input: CreatePanneauInput): Promise<Panneau>
             const panneauId = parseInt(panneauRes.insertId.toString());
 
             const imageRes = await conn.query(
-                'INSERT INTO images (fileNameOriginal, fileNameSmall, panneau_id, main_image, author_id) VALUES (?, ?, ?, ?, ?)',
-                [fileNameOriginal, fileNameSmall, panneauId, true, authorId]
+                'INSERT INTO images (fileNameOriginal, fileNameSmall, fileNameMedium, panneau_id, main_image, author_id) VALUES (?, ?, ?, ?, ?, ?)',
+                [fileNameOriginal, fileNameSmall, fileNameMedium, panneauId, true, authorId]
             );
 
             // Révision de création (changedFields NULL) : elle porte l'état
@@ -240,7 +238,7 @@ export async function createPanneau(input: CreatePanneauInput): Promise<Panneau>
             };
         }));
     } catch (err) {
-        await restoreFailedImage(file, fileNameOriginal, fileNameSmall);
+        await restoreFailedImage(file, processed);
         throw err;
     }
 
@@ -275,7 +273,8 @@ export async function addPhotoToPanneau(input: AddPhotoInput): Promise<{ imageId
         throw new AppError(404, 'Panneau introuvable');
     }
 
-    const { fileNameOriginal, fileNameSmall } = await processImage(file);
+    const processed = await processImage(file);
+    const { fileNameOriginal, fileNameSmall, fileNameMedium } = processed;
 
     let imageId: number;
     try {
@@ -289,14 +288,14 @@ export async function addPhotoToPanneau(input: AddPhotoInput): Promise<{ imageId
             );
 
             const imageRes = await conn.query(
-                'INSERT INTO images (fileNameOriginal, fileNameSmall, panneau_id, main_image, author_id) VALUES (?, ?, ?, ?, ?)',
-                [fileNameOriginal, fileNameSmall, panneauId, true, authorId]
+                'INSERT INTO images (fileNameOriginal, fileNameSmall, fileNameMedium, panneau_id, main_image, author_id) VALUES (?, ?, ?, ?, ?, ?)',
+                [fileNameOriginal, fileNameSmall, fileNameMedium, panneauId, true, authorId]
             );
 
             return parseInt(imageRes.insertId.toString());
         });
     } catch (err) {
-        await restoreFailedImage(file, fileNameOriginal, fileNameSmall);
+        await restoreFailedImage(file, processed);
         throw err;
     }
 
@@ -570,10 +569,10 @@ export async function listTypes() {
     return withConnection((conn) => conn.query('SELECT * FROM panel_types ORDER BY points DESC'));
 }
 
-export async function getImageFilePath(imageId: string, size: 'small' | 'original'): Promise<string> {
+export async function getImageFilePath(imageId: string, size: PhotoSize): Promise<string> {
     const row = await withConnection(async (conn) => {
         const rows = await conn.query(
-            'SELECT fileNameOriginal, fileNameSmall FROM images WHERE id = ?',
+            'SELECT fileNameOriginal, fileNameSmall, fileNameMedium FROM images WHERE id = ?',
             [imageId]
         );
         return rows[0];
@@ -583,13 +582,5 @@ export async function getImageFilePath(imageId: string, size: 'small' | 'origina
         throw new AppError(404, 'Image introuvable');
     }
 
-    const filePath = size === 'original'
-        ? path.join(ORIGINAL_DIR, row.fileNameOriginal)
-        : path.join(SMALL_DIR, row.fileNameSmall);
-
-    if (!fs.existsSync(filePath)) {
-        throw new AppError(404, 'Fichier introuvable sur le disque');
-    }
-
-    return filePath;
+    return resolvePhotoPath(row, size);
 }

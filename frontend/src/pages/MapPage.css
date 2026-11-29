@@ -54,3 +54,36 @@
     color: #ffffff;
     font-weight: 700;
 }
+
+/* Le filtre « mes contributions », sous le sélecteur de types et dans la
+   même famille visuelle. Il n'apparaît que pour un pseudo vérifié. */
+.mes-panneaux-btn {
+    position: absolute;
+    top: 70px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    background: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mes-panneaux-btn:hover {
+    background: #f8f9fa;
+}
+
+.mes-panneaux-btn.active {
+    background: var(--aura-blue);
+    border-color: var(--aura-blue);
+    color: white;
+}

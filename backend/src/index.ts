@@ -5,7 +5,7 @@ import routes from './routes';
 import shareRoutes from './routes/share';
 import { initDb } from './db';
 import { errorHandler } from './errors';
-import { LOGS_DIR, PHOTOS_DIR, TEMP_DIR, ORIGINAL_DIR, SMALL_DIR, TRUST_PROXY_HOPS } from './config';
+import { LOGS_DIR, PHOTOS_DIR, TEMP_DIR, ORIGINAL_DIR, SMALL_DIR, MEDIUM_DIR, TRUST_PROXY_HOPS } from './config';
 
 import compression from 'compression';
 import helmet from 'helmet';
@@ -25,7 +25,7 @@ const PORT = process.env.PORT || 3000;
 app.set('trust proxy', TRUST_PROXY_HOPS);
 
 // Ensure directories exist
-const dirs = [PHOTOS_DIR, TEMP_DIR, LOGS_DIR, ORIGINAL_DIR, SMALL_DIR];
+const dirs = [PHOTOS_DIR, TEMP_DIR, LOGS_DIR, ORIGINAL_DIR, SMALL_DIR, MEDIUM_DIR];
 dirs.forEach(dir => {
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });

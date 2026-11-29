@@ -1,0 +1,86 @@
+/* Ces règles viennent de la visionneuse de la galerie, qui était la seule à
+   savoir agrandir une photo. Elles sont désormais communes ; ce qui reste
+   dans Galerie.css ne concerne que la légende et son édition. */
+
+.photo-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    background: rgba(2, 6, 23, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.photo-viewer-figure {
+    margin: 0;
+    max-width: min(900px, 100%);
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.photo-viewer-figure img {
+    min-height: 0;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #0f172a;
+}
+
+.photo-viewer-info {
+    color: #e2e8f0;
+}
+
+.photo-viewer-close,
+.photo-viewer-nav {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(148, 163, 184, 0.25);
+    color: white;
+    cursor: pointer;
+}
+
+.photo-viewer-close {
+    top: 1rem;
+    right: 1rem;
+}
+
+.photo-viewer-nav--prev {
+    left: 0.5rem;
+}
+
+.photo-viewer-nav--next {
+    right: 0.5rem;
+}
+
+.photo-viewer-close:hover,
+.photo-viewer-nav:hover {
+    background: rgba(148, 163, 184, 0.45);
+}
+
+/* Légende et signature, pour les usages qui n'ont pas de mise en forme
+   propre à eux (la galerie, elle, garde la sienne). */
+.photo-viewer-legende {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.photo-viewer-sanslegende {
+    color: #94a3b8;
+    font-style: italic;
+}
+
+.photo-viewer-meta {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: #94a3b8;
+}

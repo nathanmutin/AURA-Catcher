@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronLeft, ChevronRight, Pencil, Share2, User, X } from 'lucide-react';
+import { Check, Pencil, Share2, User } from 'lucide-react';
 import type { GaleriePhoto } from '@shared/types';
 import { galeriePhotoUrl, updateGalerieCaption } from '../../api/client';
 import { ApiError } from '../../api/apiClient';
 import { useDefaultAuthor } from '../PanelForm/AuthorField';
 import { formatFullDate } from '../../utils/dates';
+import PhotoViewer from '../Photos/PhotoViewer';
 import './Galerie.css';
 
 interface Props {
@@ -63,17 +64,6 @@ const GaleriePhotoViewer: React.FC<Props> = ({ photo, hasPrevious, hasNext, onPr
         }
     };
 
-    useEffect(() => {
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (isEditing) return;
-            if (event.key === 'Escape') onClose();
-            if (event.key === 'ArrowLeft' && hasPrevious) onPrevious();
-            if (event.key === 'ArrowRight' && hasNext) onNext();
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [isEditing, hasPrevious, hasNext, onPrevious, onNext, onClose]);
-
     const mutation = useMutation({
         mutationFn: () => updateGalerieCaption(photo.id, draft, author || undefined),
         onSuccess: () => {
@@ -86,86 +76,66 @@ const GaleriePhotoViewer: React.FC<Props> = ({ photo, hasPrevious, hasNext, onPr
     });
 
     return (
-        <div className="galerie-viewer" onClick={onClose}>
-            <button className="galerie-viewer-close" onClick={onClose} aria-label="Fermer">
-                <X size={22} />
-            </button>
-
-            {hasPrevious && (
-                <button
-                    className="galerie-viewer-nav galerie-viewer-nav--prev"
-                    onClick={(e) => { e.stopPropagation(); onPrevious(); }}
-                    aria-label="Photo précédente"
+        <PhotoViewer
+            src={galeriePhotoUrl(photo.id, 'medium')}
+            alt={photo.caption ?? 'Photo de la galerie'}
+            hasPrevious={hasPrevious}
+            hasNext={hasNext}
+            onPrevious={onPrevious}
+            onNext={onNext}
+            onClose={onClose}
+            // Pendant l'édition de la légende, les flèches appartiennent au champ.
+            captureKeyboard={!isEditing}
+        >
+            {isEditing ? (
+                <form
+                    className="galerie-viewer-edit"
+                    onSubmit={(e) => { e.preventDefault(); setErrorMsg(''); mutation.mutate(); }}
                 >
-                    <ChevronLeft size={28} />
-                </button>
+                    <input
+                        type="text"
+                        value={draft}
+                        onChange={e => setDraft(e.target.value)}
+                        placeholder="Ex: TER floqué, gare de Valence"
+                        autoFocus
+                    />
+                    <button type="submit" className="btn-primary" disabled={mutation.isPending}>
+                        {mutation.isPending ? '...' : 'Enregistrer'}
+                    </button>
+                    <button type="button" className="btn-secondary" onClick={() => setIsEditing(false)}>
+                        Annuler
+                    </button>
+                </form>
+            ) : (
+                <p className="galerie-viewer-caption">
+                    {photo.caption || <span className="galerie-viewer-nocaption">Sans légende</span>}
+                    <button
+                        type="button"
+                        className="galerie-viewer-edit-btn"
+                        onClick={() => { setDraft(photo.caption ?? ''); setIsEditing(true); }}
+                    >
+                        <Pencil size={14} /> Modifier la légende
+                    </button>
+                    <button
+                        type="button"
+                        className="galerie-viewer-share-btn"
+                        onClick={handleShare}
+                    >
+                        {copied
+                            ? <><Check size={14} /> Lien copié</>
+                            : <><Share2 size={14} /> Partager</>}
+                    </button>
+                </p>
             )}
-            {hasNext && (
-                <button
-                    className="galerie-viewer-nav galerie-viewer-nav--next"
-                    onClick={(e) => { e.stopPropagation(); onNext(); }}
-                    aria-label="Photo suivante"
-                >
-                    <ChevronRight size={28} />
-                </button>
-            )}
 
-            {/* Le clic sur la photo et sur ses informations ne referme pas. */}
-            <figure className="galerie-viewer-figure" onClick={(e) => e.stopPropagation()}>
-                <img src={galeriePhotoUrl(photo.id, false)} alt={photo.caption ?? 'Photo de la galerie'} />
+            {errorMsg && <p className="galerie-error">{errorMsg}</p>}
 
-                <figcaption className="galerie-viewer-info">
-                    {isEditing ? (
-                        <form
-                            className="galerie-viewer-edit"
-                            onSubmit={(e) => { e.preventDefault(); setErrorMsg(''); mutation.mutate(); }}
-                        >
-                            <input
-                                type="text"
-                                value={draft}
-                                onChange={e => setDraft(e.target.value)}
-                                placeholder="Ex: TER floqué, gare de Valence"
-                                autoFocus
-                            />
-                            <button type="submit" className="btn-primary" disabled={mutation.isPending}>
-                                {mutation.isPending ? '...' : 'Enregistrer'}
-                            </button>
-                            <button type="button" className="btn-secondary" onClick={() => setIsEditing(false)}>
-                                Annuler
-                            </button>
-                        </form>
-                    ) : (
-                        <p className="galerie-viewer-caption">
-                            {photo.caption || <span className="galerie-viewer-nocaption">Sans légende</span>}
-                            <button
-                                type="button"
-                                className="galerie-viewer-edit-btn"
-                                onClick={() => { setDraft(photo.caption ?? ''); setIsEditing(true); }}
-                            >
-                                <Pencil size={14} /> Modifier la légende
-                            </button>
-                            <button
-                                type="button"
-                                className="galerie-viewer-share-btn"
-                                onClick={handleShare}
-                            >
-                                {copied
-                                    ? <><Check size={14} /> Lien copié</>
-                                    : <><Share2 size={14} /> Partager</>}
-                            </button>
-                        </p>
-                    )}
-
-                    {errorMsg && <p className="galerie-error">{errorMsg}</p>}
-
-                    <p className="galerie-viewer-meta">
-                        <User size={12} /> {photo.author || 'Anonyme'}
-                        {' · '}
-                        <time dateTime={photo.createdAt}>{formatFullDate(photo.createdAt)}</time>
-                    </p>
-                </figcaption>
-            </figure>
-        </div>
+            <p className="galerie-viewer-meta">
+                <User size={12} /> {photo.author || 'Anonyme'}
+                {' · '}
+                <time dateTime={photo.createdAt}>{formatFullDate(photo.createdAt)}</time>
+            </p>
+        </PhotoViewer>
     );
 };
 

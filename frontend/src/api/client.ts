@@ -1,4 +1,4 @@
-import type { GaleriePhoto, LeaderboardEntry, Panneau, PanelType, PanneauRevision } from '@shared/types';
+import type { GaleriePhoto, LeaderboardEntry, MaPrise, Panneau, PanelType, PanneauRevision } from '@shared/types';
 import { get, post, postJson, patchJson } from './apiClient.ts';
 
 const BASE_URL = import.meta.env.VITE_API_URL || '';
@@ -7,8 +7,15 @@ export const fetchPanneaux = async (): Promise<Panneau[]> => {
     return get<Panneau[]>('/api/panneaux');
 };
 
-export const photoUrl = (imageId: number, isSmall: boolean = true): string => {
-    const params = new URLSearchParams({ size: isSmall ? 'small' : 'original' });
+/**
+ * Les trois tailles servies : la vignette pour les grilles, l'intermédiaire
+ * pour le plein écran, l'original pour qui veut vraiment le fichier. Un
+ * booléen ne suffisait plus à partir de trois.
+ */
+export type PhotoSize = 'small' | 'medium' | 'original';
+
+export const photoUrl = (imageId: number, size: PhotoSize = 'small'): string => {
+    const params = new URLSearchParams({ size });
 
     return `${BASE_URL}/api/photo/${imageId}?${params.toString()}`;
 };
@@ -61,8 +68,8 @@ export const updateGalerieCaption = async (photoId: number, caption: string, aut
     return patchJson<GaleriePhoto>(`/api/galerie/${photoId}`, { caption, author });
 };
 
-export const galeriePhotoUrl = (photoId: number, isSmall: boolean = true): string => {
-    const params = new URLSearchParams({ size: isSmall ? 'small' : 'original' });
+export const galeriePhotoUrl = (photoId: number, size: PhotoSize = 'small'): string => {
+    const params = new URLSearchParams({ size });
 
     return `${BASE_URL}/api/galerie/${photoId}/photo?${params.toString()}`;
 };
@@ -106,4 +113,12 @@ export const logoutDevice = async (): Promise<void> => {
 // Renomme le pseudo protégé de l'appareil courant.
 export const renamePseudo = async (username: string): Promise<{ username: string }> => {
     return postJson<{ username: string }>('/api/auth/rename', { username });
+};
+
+/**
+ * L'historique de la personne connectée. Renvoie 401 si l'appareil n'a pas
+ * de pseudo vérifié — on ne peut demander que le sien.
+ */
+export const fetchMesPrises = async (): Promise<MaPrise[]> => {
+    return get<MaPrise[]>('/api/mes-prises');
 };

@@ -120,3 +120,14 @@
     font-size: 0.9rem;
     margin: 0;
 }
+
+/* Le bouton n'est là que pour rendre la photo cliquable : il ne doit rien
+   ajouter à ce qu'on voit. */
+.carousel-zoom {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: zoom-in;
+}

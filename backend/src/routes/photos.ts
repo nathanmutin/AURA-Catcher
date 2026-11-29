@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { asyncHandler } from '../errors';
 import { uploadSingleImage } from '../upload';
 import { writeLimiter } from '../rateLimit';
-import { sanitizeAuthor } from '../validation';
+import { sanitizeAuthor, parsePhotoSize } from '../validation';
 import { addPhotoToPanneau, getImageFilePath } from '../services/panneauxService';
 import { renderShareImage } from '../imageUtils';
 import { resolveAuthor, DEVICE_TOKEN_COOKIE } from '../services/authService';
@@ -16,8 +16,7 @@ const router = Router();
  */
 router.get('/photo/:id', asyncHandler(async (req, res) => {
     const id = String(req.params.id);
-    const size = req.query.size === 'original' ? 'original' : 'small';
-    const filePath = await getImageFilePath(id, size);
+    const filePath = await getImageFilePath(id, parsePhotoSize(req.query.size));
     res.sendFile(filePath);
 }));
 

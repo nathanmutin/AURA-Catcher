@@ -5,6 +5,7 @@ import { User, Calendar, Share2, Check, ImagePlus, Pencil } from 'lucide-react';
 import type { Panneau, PanelType } from '@shared/types';
 import { photoUrl } from '../../api/client';
 import { PhotoCarousel } from './PhotoCarousel';
+import PhotoViewer from '../Photos/PhotoViewer';
 import AddPanneauModal from '../AddPanneau/AddPanneauModal';
 import './PanneauMarker.css';
 
@@ -20,6 +21,8 @@ export const PanneauMarker: React.FC<PanneauMarkerProps> = ({ panneau, types, is
     const markerRef = useRef<L.Marker>(null);
     const [copied, setCopied] = useState(false);
     const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+    // Index de la photo ouverte en grand, ou null si la visionneuse est fermée.
+    const [zoomIndex, setZoomIndex] = useState<number | null>(null);
 
     const handleShare = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -102,6 +105,7 @@ export const PanneauMarker: React.FC<PanneauMarkerProps> = ({ panneau, types, is
                         <div className="popup-img-wrapper">
                             <PhotoCarousel
                                 photoUrl={(imageId) => photoUrl(imageId)}
+                                onPhotoClick={setZoomIndex}
                                 imageIds={panneau.imageIds}
                                 alt="Panneau AURA"
                             />
@@ -155,6 +159,27 @@ export const PanneauMarker: React.FC<PanneauMarkerProps> = ({ panneau, types, is
                     </div>
                 </Popup>
             </Marker>
+
+            {zoomIndex !== null && (
+                <PhotoViewer
+                    // La taille intermédiaire : l'original peut peser plusieurs Mo.
+                    src={photoUrl(panneau.imageIds[zoomIndex], 'medium')}
+                    alt={`Panneau ${panneau.id}`}
+                    hasPrevious={zoomIndex > 0}
+                    hasNext={zoomIndex < panneau.imageIds.length - 1}
+                    onPrevious={() => setZoomIndex(zoomIndex - 1)}
+                    onNext={() => setZoomIndex(zoomIndex + 1)}
+                    onClose={() => setZoomIndex(null)}
+                >
+                    <p className="photo-viewer-legende">
+                        {panneau.comment || <span className="photo-viewer-sanslegende">Aucun commentaire</span>}
+                    </p>
+                    <p className="photo-viewer-meta">
+                        {panneau.author || 'Anonyme'}
+                        {panneau.imageIds.length > 1 && ` · photo ${zoomIndex + 1} sur ${panneau.imageIds.length}`}
+                    </p>
+                </PhotoViewer>
+            )}
 
             <AddPanneauModal
                 isOpen={isUploadModalOpen}

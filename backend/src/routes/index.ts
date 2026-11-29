@@ -6,6 +6,7 @@ import typesRoutes from './types';
 import authRoutes from './auth';
 import galerieRoutes from './galerie';
 import feedRoutes from './feed';
+import mesPrisesRoutes from './mesPrises';
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.use(typesRoutes);
 router.use(authRoutes);
 router.use(galerieRoutes);
 router.use(feedRoutes);
+router.use(mesPrisesRoutes);
 
 export default router;

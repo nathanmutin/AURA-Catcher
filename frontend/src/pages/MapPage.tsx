@@ -6,8 +6,9 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import MarkerClusterGroup from 'react-leaflet-markercluster';
-import { fetchPanneaux, fetchTypes } from '../api/client';
+import { fetchPanneaux, fetchTypes, fetchMesPrises } from '../api/client';
 import L from 'leaflet';
+import { User } from 'lucide-react';
 import { LocateControl } from "leaflet.locatecontrol";
 import "leaflet.locatecontrol/dist/L.Control.Locate.min.css";
 import AddPanneauModal from '../components/AddPanneau/AddPanneauModal.tsx';
@@ -16,6 +17,7 @@ import EditPanneauModal from '../components/PanelForm/EditPanneauModal.tsx';
 import { PanneauMarker } from '../components/Marker/PanneauMarker.tsx';
 import TypeFilterDropdown from '../components/Map/TypeFilterDropdown.tsx';
 import { usePanelFilters } from '../components/Map/usePanelFilters.ts';
+import { useIdentity } from '../hooks/useIdentity';
 import type { Panneau } from '@shared/types';
 import './MapPage.css';
 
@@ -70,6 +72,18 @@ const LocationControl = () => {
 const MapPage: React.FC = () => {
     const { data: panneaux = [] } = useQuery({ queryKey: ['panneaux'], queryFn: fetchPanneaux });
     const { data: types = [] } = useQuery({ queryKey: ['types'], queryFn: fetchTypes });
+
+    // Le même appel que la page Compte, donc une seule requête pour les deux :
+    // react-query dédoublonne sur la clé.
+    const { username } = useIdentity();
+    const { data: mesPrises = [] } = useQuery({
+        queryKey: ['mes-prises'],
+        queryFn: fetchMesPrises,
+        enabled: Boolean(username),
+    });
+    const mesPanneauIds = new Set(
+        mesPrises.map((prise) => prise.panneauId).filter((id): id is number => id !== undefined)
+    );
     const [searchParams, setSearchParams] = useSearchParams();
 
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -109,7 +123,10 @@ const MapPage: React.FC = () => {
         };
     }, []);
 
-    const { selectedTypeIds, toggleType, toggleAllTypes, filteredPanneaux } = usePanelFilters(types, panneaux);
+    const {
+        selectedTypeIds, toggleType, toggleAllTypes, filteredPanneaux,
+        mesContributionsSeules, toggleMesContributions,
+    } = usePanelFilters(types, panneaux, mesPanneauIds);
 
     const handleMapClick = (latlng: L.LatLng) => {
         setPickedLocation({ lat: latlng.lat, lng: latlng.lng });
@@ -189,6 +206,20 @@ const MapPage: React.FC = () => {
                 onToggleType={toggleType}
                 onToggleAll={toggleAllTypes}
             />
+
+            {/* Réservé aux personnes connectées : sans pseudo vérifié, il n'y
+                a pas de « mes » à filtrer. */}
+            {username && (
+                <button
+                    type="button"
+                    className={`mes-panneaux-btn ${mesContributionsSeules ? 'active' : ''}`}
+                    onClick={toggleMesContributions}
+                    aria-pressed={mesContributionsSeules}
+                >
+                    <User size={16} />
+                    {mesContributionsSeules ? `Mes contributions (${filteredPanneaux.length})` : 'Mes contributions'}
+                </button>
+            )}
             <MapContainer
                 center={[45.75, 4.85]}
                 zoom={7}
