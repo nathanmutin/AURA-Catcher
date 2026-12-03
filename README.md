@@ -52,7 +52,7 @@ Follow these steps to set up the application locally:
 
 #### Pseudo protection (email verification)
 
-Users can optionally verify an email to "claim" a pseudo, preventing others from posting under it (see [AMELIORATIONS.md](AMELIORATIONS.md) §1). This uses [Resend](https://resend.com) to send the verification link:
+Users can optionally verify an email to "claim" a pseudo, preventing others from posting under it. This uses [Resend](https://resend.com) to send the verification link:
 
 - `RESEND_API_KEY`: create a free account at resend.com and generate an API key.
 - `EMAIL_FROM`: sender address. The default `onboarding@resend.dev` only works for sending to your own Resend account email — to send to real users, [verify your own domain](https://resend.com/docs/dashboard/domains/introduction) in the Resend dashboard and use an address on it (e.g. `verification@yourdomain.com`).
