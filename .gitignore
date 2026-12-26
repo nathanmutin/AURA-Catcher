@@ -1,6 +1,5 @@
 **/.env
-backups
-data
+/data
 
 # Logs
 logs
