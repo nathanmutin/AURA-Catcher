@@ -1,0 +1,65 @@
+.fiche-partage {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.fiche-apercu {
+    width: 100%;
+    /* Hauteur déduite du rapport 1200x630 annoncé par les attributs width et
+       height : le cadre est réservé avant même que l'image arrive, donc la
+       page ne sursaute pas à son chargement. */
+    height: auto;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    background: var(--aura-bg);
+}
+
+.fiche-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.fiche-bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex: 1 1 10rem;
+    padding: 0.75rem 1.25rem;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--aura-blue);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.fiche-bouton:hover:not(:disabled) {
+    background: var(--aura-blue-dark);
+}
+
+.fiche-bouton:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.fiche-bouton-secondaire {
+    background: rgba(0, 142, 207, 0.12);
+    color: var(--aura-blue-dark);
+}
+
+.fiche-bouton-secondaire:hover {
+    background: rgba(0, 142, 207, 0.2);
+}
+
+.fiche-erreur {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #b91c1c;
+}

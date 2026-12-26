@@ -9,6 +9,7 @@ const GaleriePage = React.lazy(() => import('./pages/GaleriePage'));
 const StatsPage = React.lazy(() => import('./pages/StatsPage'));
 const ProjetPage = React.lazy(() => import('./pages/ProjetPage'));
 const AccountPage = React.lazy(() => import('./pages/AccountPage'));
+const RewindPage = React.lazy(() => import('./pages/RewindPage'));
 
 // Conserve l'ancre et les paramètres : /faq#source-crc1 reste utilisable.
 const RedirectToProjet: React.FC = () => {
@@ -42,6 +43,7 @@ function App() {
             <Route path="/stats" element={<StatsPage />} />
             <Route path="/projet" element={<ProjetPage />} />
             <Route path="/compte" element={<AccountPage />} />
+            <Route path="/rewind/:annee" element={<RewindPage />} />
             <Route path="/panneau/:id" element={<RedirectToPanneau />} />
             <Route path="/objet/:id" element={<RedirectToObjet />} />
             {/* Ancienne adresse de la page d'information. */}

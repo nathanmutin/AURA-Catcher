@@ -7,6 +7,7 @@ import authRoutes from './auth';
 import galerieRoutes from './galerie';
 import feedRoutes from './feed';
 import mesPrisesRoutes from './mesPrises';
+import rewindRoutes from './rewind';
 
 const router = Router();
 
@@ -18,5 +19,6 @@ router.use(authRoutes);
 router.use(galerieRoutes);
 router.use(feedRoutes);
 router.use(mesPrisesRoutes);
+router.use(rewindRoutes);
 
 export default router;

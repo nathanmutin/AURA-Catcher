@@ -65,3 +65,120 @@ export interface MaPrise {
     legende?: string;
     createdAt: string; // ISO date string
 }
+
+/**
+ * Le bilan d'une année de chasse, tel que la page /rewind l'affiche.
+ *
+ * Comme pour MaPrise, aucun pseudo ne circule dans l'adresse : le bilan est
+ * celui de la personne connectée, résolu à partir du jeton d'appareil. Le
+ * `username` est renvoyé dans le corps uniquement pour l'écrire sur la
+ * fiche de partage.
+ *
+ * Toutes les mesures portent sur l'année civile demandée, et ne concernent
+ * que les panneaux dont la personne est l'autrice (révision de création),
+ * sauf mention contraire.
+ */
+export interface Rewind {
+    annee: number;
+    username: string;
+
+    // Les volumes, et la place qu'ils donnent dans l'année.
+    panneaux: number;
+    photos: number;
+    objets: number;
+    points: number;
+    rang: number;
+    participants: number;
+    // Part des panneaux de l'année attrapés par cette personne, de 0 à 1.
+    partDuTotal: number;
+
+    // La répartition par type, du plus fréquent au plus rare, avec le nombre
+    // d'autres catcheurs qui ont attrapé ce type dans l'année.
+    types: RewindType[];
+
+    // Le rythme : un point par mois de l'année, douze entrées, zéros
+    // compris.
+    parMois: number[];
+
+    jourRecord?: RewindJour;
+    // Plus longue suite de jours consécutifs avec au moins une contribution.
+    serie: number;
+    joursActifs: number;
+    // Le plus court intervalle entre deux panneaux successifs, en secondes.
+    catchLePlusRapide?: number;
+
+    premier?: RewindPanneau;
+    dernier?: RewindPanneau;
+    // Le panneau le plus éloigné du barycentre des autres : hors région s'il
+    // y en a un, sinon le plus excentré.
+    leplusLointain?: RewindPanneauLointain;
+
+    // La géographie : l'empire, les communes et les départements.
+    empire?: RewindEmpire;
+    communes: number;
+    departements: string[];
+    // Les communes les plus fournies, au plus cinq.
+    communesTop: RewindCommune[];
+    // Somme des distances entre panneaux successifs, en kilomètres. Ce n'est
+    // pas un relevé GPS : c'est l'étalement du parcours à vol d'oiseau.
+    kilometres: number;
+
+    // Le panneau de quelqu'un d'autre le plus proche d'un des siens.
+    voisin?: RewindVoisin;
+}
+
+export interface RewindType {
+    nom: string;
+    nombre: number;
+    points: number;
+    // Nombre d'autres personnes ayant attrapé ce type dans l'année.
+    autresCatcheurs: number;
+}
+
+export interface RewindJour {
+    date: string; // AAAA-MM-JJ
+    nombre: number;
+}
+
+export interface RewindPanneau {
+    panneauId: number;
+    imageId?: number;
+    legende?: string;
+    createdAt: string; // ISO date string
+    commune?: string;
+}
+
+export interface RewindPanneauLointain extends RewindPanneau {
+    // Distance au barycentre des autres panneaux, en kilomètres.
+    distancekm: number;
+    horsRegion: boolean;
+}
+
+export interface RewindCommune {
+    nom: string;
+    nombre: number;
+}
+
+export interface RewindEmpire {
+    // Les panneaux eux-mêmes, en (lat, lng) : un point par panneau sur la
+    // carte. Seuls ceux de la région y figurent — ce sont exactement ceux
+    // qui ont servi à tracer l'enveloppe.
+    points: [number, number][];
+    // Sommets de l'enveloppe convexe, en (lat, lng), prêts pour Leaflet.
+    enveloppe: [number, number][];
+    // L'enveloppe rognée au contour de la région : c'est elle qu'on remplit.
+    emprise: [number, number][];
+    airekm2: number;
+    // Part de la superficie régionale couverte, de 0 à 1.
+    partRegion: number;
+    // Panneaux écartés du calcul parce qu'ils sont hors région.
+    exclus: number;
+}
+
+export interface RewindVoisin {
+    // Toujours à distance lisible : c'est le point de la carte.
+    distanceMetres: number;
+    monPanneauId: number;
+    sonPanneauId: number;
+    sonPseudo: string;
+}

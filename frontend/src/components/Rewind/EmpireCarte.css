@@ -1,0 +1,56 @@
+/* Le dessin occupe la largeur de la carte ; sa hauteur suit le viewBox,
+   dont le rapport dépend de ce que l'enveloppe déborde ou non. */
+.empire-carte {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* La région : une forme pleine et discrète, qui sert d'étalon sans attirer
+   l'oeil. Le liseré suffit à la détacher du fond blanc de la carte. */
+.empire-silhouette {
+    fill: #e2e8f0;
+    stroke: #cbd5e1;
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+/* La part réellement couverte. Opaque à moitié : on devine la silhouette
+   dessous, donc on voit bien qu'il s'agit d'une portion de celle-ci. */
+.empire-emprise {
+    fill: var(--aura-blue);
+    fill-opacity: 0.45;
+    stroke: var(--aura-blue-dark);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+}
+
+/* L'enveloppe entière, qui peut sortir de la région. Pointillés et pas de
+   remplissage : elle explique la forme de l'emprise sans prétendre être,
+   elle aussi, du territoire couvert. */
+.empire-enveloppe {
+    fill: none;
+    stroke: var(--aura-blue-dark);
+    stroke-width: 2;
+    stroke-opacity: 0.5;
+    stroke-dasharray: 10 8;
+    stroke-linejoin: round;
+}
+
+/* Un panneau. Le liseré blanc empêche deux prises voisines de se fondre en
+   une seule tache là où la chasse a été dense. */
+.empire-point {
+    fill: var(--aura-blue-dark);
+    stroke: #fff;
+    stroke-width: 1.5;
+}
+
+/* L'enclave de Valréas : un trou dans la région, peint par-dessus le reste
+   pour le rester même sous une enveloppe. D'où le fond blanc, celui de la
+   carte qui porte le dessin, plutôt qu'une absence de remplissage. */
+.empire-enclave {
+    fill: #fff;
+    stroke: #cbd5e1;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}

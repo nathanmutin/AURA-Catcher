@@ -1,10 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { HelpCircle, Mail } from 'lucide-react';
+import { HelpCircle, Mail, Sparkles } from 'lucide-react';
 import { SiWhatsapp } from '@icons-pack/react-simple-icons';
 import AccountPanel from '../components/Account/AccountPanel';
 import MesPrises from '../components/Account/MesPrises';
 import { useIdentity } from '../hooks/useIdentity';
+import { anneeDuBilan } from '../utils/dates';
 import './AccountPage.css';
 
 /**
@@ -16,6 +17,7 @@ const AccountPage: React.FC = () => {
     // L'historique n'existe que pour un pseudo vérifié : sans lui, rien à
     // montrer, et la carte du compte garde sa seule invitation à le protéger.
     const { username } = useIdentity();
+    const annee = anneeDuBilan(new Date());
 
     return (
     <div className="account-page">
@@ -28,6 +30,18 @@ const AccountPage: React.FC = () => {
             <div className="account-card">
                 <h2>Mes prises</h2>
                 <MesPrises />
+            </div>
+        )}
+
+        {username && (
+            <div className="account-card">
+                <h2>Bilan de l'année</h2>
+                <p className="account-rewind-accroche">
+                    Vos panneaux, votre territoire et votre rythme de chasse en {annee}, rien que pour vous.
+                </p>
+                <Link className="account-external" to={`/rewind/${annee}`}>
+                    <Sparkles size={20} /> AURA Catcher Rewind {annee}
+                </Link>
             </div>
         )}
 

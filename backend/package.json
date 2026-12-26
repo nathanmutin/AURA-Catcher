@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "ts-node-dev --respawn src/index.ts",
-    "build": "rimraf dist && tsc"
+    "build": "rimraf dist && tsc && node -e \"require('fs').cpSync('src/data','dist/data',{recursive:true})\""
   },
   "keywords": [],
   "author": "",

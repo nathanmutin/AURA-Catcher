@@ -29,3 +29,14 @@ export function formatShortDate(iso: string, now: Date): string {
 // Date complète, pour l'infobulle qui accompagne la date courte.
 export const formatFullDate = (iso: string): string =>
     new Date(iso).toLocaleDateString('fr-FR', { dateStyle: 'long' });
+
+/**
+ * L'année dont le bilan a du sens aujourd'hui.
+ *
+ * En janvier et février, c'est encore celui de l'année écoulée qui
+ * intéresse : la nouvelle ne compte que quelques panneaux, et le bilan de
+ * décembre est tout frais. Passé ce délai, on bascule sur l'année en cours.
+ */
+export function anneeDuBilan(maintenant: Date): number {
+    return maintenant.getMonth() <= 1 ? maintenant.getFullYear() - 1 : maintenant.getFullYear();
+}

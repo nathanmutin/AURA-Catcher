@@ -1,4 +1,4 @@
-import type { GaleriePhoto, LeaderboardEntry, MaPrise, Panneau, PanelType, PanneauRevision } from '@shared/types';
+import type { GaleriePhoto, LeaderboardEntry, MaPrise, Panneau, PanelType, PanneauRevision, Rewind } from '@shared/types';
 import { get, post, postJson, patchJson } from './apiClient.ts';
 
 const BASE_URL = import.meta.env.VITE_API_URL || '';
@@ -122,3 +122,18 @@ export const renamePseudo = async (username: string): Promise<{ username: string
 export const fetchMesPrises = async (): Promise<MaPrise[]> => {
     return get<MaPrise[]>('/api/mes-prises');
 };
+
+/**
+ * Le bilan annuel de la personne connectée. Renvoie 401 si l'appareil n'a
+ * pas de pseudo vérifié — comme pour l'historique, on ne peut demander que
+ * le sien.
+ */
+export const fetchRewind = async (annee: number): Promise<Rewind> => {
+    return get<Rewind>(`/api/rewind/${annee}`);
+};
+
+// L'adresse de la fiche de partage. Elle exige le même cookie que le bilan :
+// elle ne s'ouvre donc que depuis un appareil vérifié, et ne peut pas être
+// collée telle quelle dans une conversation — c'est l'image qu'on partage,
+// pas le lien.
+export const rewindFicheUrl = (annee: number): string => `${BASE_URL}/api/rewind/${annee}/fiche.jpg`;

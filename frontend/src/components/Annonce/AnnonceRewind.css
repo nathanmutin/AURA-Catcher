@@ -1,0 +1,68 @@
+/* L'annonce réutilise la coquille des formulaires (voile, carte, titre,
+   bouton de fermeture) : seul son contenu est habillé ici. */
+
+.annonce-card {
+    max-width: 420px;
+}
+
+/* Le titre est long : sans cette réserve il passe sous le bouton de
+   fermeture, qui flotte dans le coin, dès que l'écran est étroit. */
+.annonce-card h2 {
+    padding-right: 2.5rem;
+}
+
+.annonce-texte {
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--text-primary);
+}
+
+.annonce-texte strong {
+    color: var(--aura-blue-dark);
+}
+
+/* L'action principale : il n'y en a qu'une, et elle doit se voir sans
+   qu'on ait à la chercher. */
+.annonce-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    background: var(--aura-blue);
+    color: white;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.annonce-action:hover {
+    background: var(--aura-blue-dark);
+    transform: translateY(-1px);
+}
+
+.annonce-action:active {
+    transform: translateY(0);
+}
+
+/* Refuser doit rester possible sans peser autant que d'accepter. */
+.annonce-plus-tard {
+    display: block;
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.5rem;
+    border: none;
+    background: none;
+    color: #64748b;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.annonce-plus-tard:hover {
+    color: var(--aura-blue);
+}
