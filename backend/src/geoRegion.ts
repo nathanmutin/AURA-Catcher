@@ -293,3 +293,85 @@ export function calculerEmpire(points: [number, number][]): Empire | null {
         partRegion: airekm2 / aireAuraKm2(),
     };
 }
+
+// Le contour complet compte huit mille sommets. Dessiné sur une image de
+// partage, où la région ne fait que quelques centaines de pixels de large,
+// l'essentiel ne se voit pas : on le réduit une fois pour toutes.
+//
+// 0,01° fait environ 800 m. C'est deux fois plus grossier que la
+// silhouette du site, qui est regardée en grand sur un écran, et déjà plus
+// fin qu'un pixel de la fiche.
+const TOLERANCE_DESSIN = 0.01;
+
+// Les longitudes sont resserrées par le cosinus de la latitude moyenne de
+// la région avant d'être comparées : sans ça, la tolérance serait un tiers
+// plus permissive en longitude qu'en latitude, et le contour se
+// simplifierait de travers.
+const K_LONGITUDE = Math.cos((45.5 * Math.PI) / 180);
+
+/** Distance d'un point au segment [a, b], dans le repère resserré. */
+function distanceAuSegment(p: [number, number], a: [number, number], b: [number, number]): number {
+    const px = p[0] * K_LONGITUDE, py = p[1];
+    const ax = a[0] * K_LONGITUDE, ay = a[1];
+    const bx = b[0] * K_LONGITUDE, by = b[1];
+
+    const dx = bx - ax, dy = by - ay;
+    const longueurCarree = dx * dx + dy * dy;
+    // Segment dégénéré : la distance au segment est celle au point.
+    if (longueurCarree === 0) return Math.hypot(px - ax, py - ay);
+
+    // Projection orthogonale, bornée aux extrémités du segment.
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / longueurCarree));
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+/**
+ * Douglas-Peucker : garde les sommets qui s'écartent de plus de `tolerance`
+ * de la ligne qu'on tracerait sans eux.
+ *
+ * Écrit en boucle et non par récursion : le contour complet déclencherait
+ * huit mille appels imbriqués sur ses parties les plus découpées.
+ */
+function simplifier(ligne: Ring, tolerance: number): Ring {
+    if (ligne.length < 3) return ligne;
+
+    const garde = new Array<boolean>(ligne.length).fill(false);
+    garde[0] = true;
+    garde[ligne.length - 1] = true;
+
+    const aTraiter: [number, number][] = [[0, ligne.length - 1]];
+    while (aTraiter.length > 0) {
+        const [debut, fin] = aTraiter.pop()!;
+        let pire = 0;
+        let indexPire = -1;
+
+        for (let i = debut + 1; i < fin; i++) {
+            const ecart = distanceAuSegment(ligne[i], ligne[debut], ligne[fin]);
+            if (ecart > pire) {
+                pire = ecart;
+                indexPire = i;
+            }
+        }
+
+        if (pire > tolerance) {
+            garde[indexPire] = true;
+            aTraiter.push([debut, indexPire], [indexPire, fin]);
+        }
+    }
+
+    return ligne.filter((_, index) => garde[index]);
+}
+
+let contourDessinCache: Ring | null = null;
+
+/**
+ * Le contour de la région, réduit pour être dessiné.
+ *
+ * Il ne sert qu'à ça. Rien ici ne doit décider si un panneau est dans la
+ * région, ni entrer dans un calcul d'aire : ces questions se tranchent sur
+ * le contour complet, que `region()` garde intact.
+ */
+export function contourDessin(): Ring {
+    if (!contourDessinCache) contourDessinCache = simplifier(region().outer, TOLERANCE_DESSIN);
+    return contourDessinCache;
+}
