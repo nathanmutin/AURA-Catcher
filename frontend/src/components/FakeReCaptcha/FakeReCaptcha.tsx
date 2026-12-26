@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchPanneaux, fetchTypes, photoUrl } from '../../api/client';
+import { STORAGE_KEYS } from '../../utils/constants';
+import { captchaAttendu } from '../../utils/visite';
 import './FakeReCaptcha.css';
 
 interface CaptchaImage {
@@ -24,23 +26,21 @@ function shuffleArray<T>(array: T[]): T[] {
     return [...array].sort(() => Math.random() - 0.5);
 }
 
-const FakeReCaptcha: React.FC = () => {
+interface Props {
+    // Prévient que l'écran est libre : l'épreuve occupe tout l'affichage,
+    // et rien d'autre ne doit se poser dessus tant qu'elle y est.
+    onResolu?: () => void;
+}
+
+const FakeReCaptcha: React.FC<Props> = ({ onResolu }) => {
     const [isVisible, setIsVisible] = useState(false);
     const [images, setImages] = useState<CaptchaImage[]>([]);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [errorMsg, setErrorMsg] = useState('');
 
-    const [shouldCheck] = useState(() => {
-        const isBot = /bot|googlebot|crawler|spider|robot|crawling/i.test(navigator.userAgent);
-        if (isBot) return false; // Do not show for SEO indexers
-
-        const lastVisit = localStorage.getItem('lastVisitTimestamp');
-        const now = Date.now();
-        // 31 jours en millisecondes
-        const threshold = 31 * 24 * 60 * 60 * 1000;
-
-        return !lastVisit || now - parseInt(lastVisit || '0') > threshold;
-    });
+    // La condition vit dans utils/visite : ce qui attend la fin de
+    // l'épreuve a besoin de savoir, avant toute chose, si elle va venir.
+    const [shouldCheck] = useState(captchaAttendu);
 
     const { data: panneaux, isSuccess: panneauxLoaded } = useQuery({
         queryKey: ['panneaux'],
@@ -84,8 +84,13 @@ const FakeReCaptcha: React.FC = () => {
 
             setImages(shuffleArray([...auraImages, ...selectedPieges]));
             setIsVisible(true);
+        } else {
+            // Aucun panneau « Commune » : l'épreuve ne se montera pas. Le
+            // dire libère ce qui l'attendait, plutôt que de le laisser
+            // patienter devant un écran qui ne viendra jamais.
+            onResolu?.();
         }
-    }, [panneauxLoaded, typesLoaded, panneaux, types, images.length, shouldCheck]);
+    }, [panneauxLoaded, typesLoaded, panneaux, types, images.length, shouldCheck, onResolu]);
 
     if (!isVisible) return null;
 
@@ -110,7 +115,8 @@ const FakeReCaptcha: React.FC = () => {
         } else {
             // Success
             setIsVisible(false);
-            localStorage.setItem('lastVisitTimestamp', Date.now().toString());
+            localStorage.setItem(STORAGE_KEYS.LAST_VISIT, Date.now().toString());
+            onResolu?.();
         }
     };
 

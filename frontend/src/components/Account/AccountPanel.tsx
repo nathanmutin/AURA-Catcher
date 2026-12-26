@@ -43,8 +43,14 @@ const AccountPanel: React.FC = () => {
         if (pendingVerification) {
             setTarget(pendingVerification);
             setView('code');
+        } else if (username) {
+            setView('menu');
         } else {
-            setView(username ? 'menu' : 'claim');
+            // Par openClaim, pour que le formulaire arrive prérempli du
+            // dernier pseudo utilisé : on vient le plus souvent ici pour
+            // protéger celui sous lequel on a déjà publié, pas pour en
+            // inventer un.
+            openClaim();
         }
     }, [isLoading, view, username, pendingVerification]);
 
