@@ -36,8 +36,8 @@ const FakeReCaptcha: React.FC = () => {
 
         const lastVisit = localStorage.getItem('lastVisitTimestamp');
         const now = Date.now();
-        // 7 jours en millisecondes
-        const threshold = 7 * 24 * 60 * 60 * 1000;
+        // 31 jours en millisecondes
+        const threshold = 31 * 24 * 60 * 60 * 1000;
 
         return !lastVisit || now - parseInt(lastVisit || '0') > threshold;
     });
